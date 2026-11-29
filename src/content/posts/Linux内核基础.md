@@ -1,7 +1,7 @@
 ---
 title: Linux内核基础
 published: 2026-11-29
-description: 听说长城杯固定考一道内核pwn,一气之下,周末怒学了2天内核入门基础,主要是自己的一些总结,可能有些
+description: 听说长城杯固定考一道内核pwn,一气之下,周末怒学了2天内核入门基础,主要是自己的一些总结
 tags: [PWN,内核]
 category: 内核研究
 draft: false
