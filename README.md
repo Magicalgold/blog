@@ -18,7 +18,7 @@
 
 - 在 `src/content/posts/` 保存 Markdown 和 MDX 文章，正文配图可以继续放在文章的相邻目录。移动文件、重命名文件或上级目录会改变文章网址。
 - 新文章默认设置为 `draft: false`。需要暂缓公开时，请改为 `draft: true`。带有非空 `password` 的文章也会从生成的网页、订阅和搜索索引中排除。源码仓库的可见性独立于网站。
-- 编辑 `src/content/spec/about.md`、`friends.mdx`、`guestbook.md` 修改关于我、友链申请和留言说明。留言使用邮件联系，未接入第三方评论。
+- 编辑 `src/content/spec/about.md` 和 `friends.mdx` 修改关于我和友链申请。留言板暂时关闭，旧地址跳转到关于我。留言说明保存在 `src/content/spec/guestbook.md`，在 `src/config/site.mjs` 将 `guestbookEnabled` 改为 `true` 即可恢复页面和入口。评论服务需另行配置。
 - 在 `src/config/site.mjs` 维护域名、作者、联系方式和文章默认许可。标签和分类取自文章头部的 `tags` 与 `category`。
 - 封面与明信片的顺序和出处保存在 `src/config/gallery.mjs`。样式、交互、字体及网页图片在 `public/sky/`。更换封面时请一起调整缩略图和对应的渐变色。
 - [图源及说明](./SOURCES.md)列出本地预览用图。上线前请核对公开使用许可。字体授权随字体文件保存在 `public/sky/type/`。

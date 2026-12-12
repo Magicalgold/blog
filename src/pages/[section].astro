@@ -19,13 +19,25 @@ export function getStaticPaths() {
   ].map(([section, title, kicker]) => ({ params: { section }, props: { title, kicker } }));
 }
 const { section } = Astro.params;
+const closed = section === 'guestbook' && !site.guestbookEnabled;
 const { title, kicker } = Astro.props;
 const posts = await getSortedPosts();
-const spec = ['about','guestbook','friends'].includes(section) ? await getEntry('spec', section) : null;
+const spec = !closed && ['about','guestbook','friends'].includes(section) ? await getEntry('spec', section) : null;
 const Content = spec ? (await render(spec)).Content : null;
 const key = section === 'tags' ? 'tag' : 'category';
 const feed = new URL('/rss.xml', site.url).href;
 ---
+{closed ? (
+  <html lang="zh-CN">
+    <head>
+      <meta charset="utf-8" />
+      <meta name="robots" content="noindex" />
+      <meta http-equiv="refresh" content="0;url=/about/" />
+      <title>关于我 · {site.author}</title>
+    </head>
+    <body><a href="/about/">前往关于我</a></body>
+  </html>
+) : (
 <Sky page={section} title={title} kicker={kicker}>
   <main id="section" class:list={['section-page', section]} tabindex="-1">
     {['archive','tags','categories'].includes(section) &&
@@ -64,7 +76,7 @@ const feed = new URL('/rss.xml', site.url).href;
     {Content && <article class="letter-copy"><Content /></article>}
     {section === 'about' &&
       <div class="signature">
-        <a href="/guestbook/">给我留言</a>
+        {site.guestbookEnabled && <a href="/guestbook/">给我留言</a>}
         <a href="/friends/">友情链接</a>
         <a href={site.previousTheme} target="_blank" rel="noopener">旧版主题 Firefly · GitHub ↗</a>
       </div>}
@@ -86,3 +98,4 @@ const feed = new URL('/rss.xml', site.url).href;
       </form>}
   </main>
 </Sky>
+)}

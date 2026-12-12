@@ -20,6 +20,7 @@ export const site = {
   "qq": "https://user.qzone.qq.com/3034181677",
   "gmail": "mailto:142857x142857x@gmail.com",
   "rss": "/rss/",
+  "guestbookEnabled": false,
   "previousTheme": "https://github.com/CuteLeaf/Firefly",
   "license": "CC BY-NC-SA 4.0",
   "licenseUrl": "https://creativecommons.org/licenses/by-nc-sa/4.0/"

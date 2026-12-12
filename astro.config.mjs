@@ -19,7 +19,12 @@ function normalizeFences() {
 export default defineConfig({
   site: site.url,
   trailingSlash: "always",
-  integrations: [mdx(), sitemap()],
+  integrations: [
+    mdx(),
+    sitemap({
+      filter: (url) => site.guestbookEnabled || new URL(url).pathname !== "/guestbook/",
+    }),
+  ],
   markdown: {
     syntaxHighlight: "prism",
     processor: unified({ remarkPlugins: [normalizeFences] }),

@@ -20,7 +20,18 @@ for (const post of posts) {
   assert(feed.includes(new URL(encoded, site.url).href), route);
   assert(read(route + 'index.html').includes('id="prose"'), route);
 }
-for (const page of [home, about, read('friends/index.html'), read('guestbook/index.html')]) {
+const guestbook = read('guestbook/index.html');
+const contactPages = [home, about, read('friends/index.html')];
+if (site.guestbookEnabled) {
+  contactPages.push(guestbook);
+} else {
+  assert.match(guestbook, /http-equiv="refresh"/i);
+  assert(guestbook.includes('content="0;url=/about/"'));
+  assert(!guestbook.includes('id="section"'));
+  assert(!read('sitemap-0.xml').includes('/guestbook/'));
+}
+for (const page of contactPages) {
+  assert.equal(page.includes('href="/guestbook/"'), site.guestbookEnabled);
   assert(page.includes('data-panel="email"'));
   assert(page.includes(site.email) && page.includes(site.gmail));
   assert(!page.includes('href="/sitemap-index.xml"'));
@@ -28,7 +39,7 @@ for (const page of [home, about, read('friends/index.html'), read('guestbook/ind
 for (const href of [site.github, site.qq, site.previousTheme]) {
   assert(about.includes(href), href);
 }
-for (const name of ['archive', 'tags', 'categories', 'guestbook', 'friends', 'rss', 'search']) {
+for (const name of ['archive', 'tags', 'categories', 'friends', 'rss', 'search']) {
   assert(read(name + '/index.html').includes('id="section"'), name);
 }
 for (const file of [site.avatar, ...films.flatMap(f => [f.art, f.thumb]), ...cards.map(c => c[0])]) {
