@@ -1,0 +1,88 @@
+---
+import { getEntry, render } from 'astro:content';
+import Sky from '../layouts/Sky.astro';
+import Entry from '../components/Entry.astro';
+import EmailButton from '../components/EmailButton.astro';
+import { getSortedPosts, archiveUrl, groupCounts } from '../lib/posts';
+import { site } from '../config/site.mjs';
+
+export function getStaticPaths() {
+  return [
+    ['archive', '文章归档', 'Archive'],
+    ['tags', '标签', 'Tags'],
+    ['categories', '分类', 'Categories'],
+    ['about', '关于我', 'About Me'],
+    ['friends', '友情链接', 'Friends'],
+    ['guestbook', '留言板', 'Guestbook'],
+    ['rss', '订阅文章', 'RSS'],
+    ['search', '搜索文章', 'Search'],
+  ].map(([section, title, kicker]) => ({ params: { section }, props: { title, kicker } }));
+}
+const { section } = Astro.params;
+const { title, kicker } = Astro.props;
+const posts = await getSortedPosts();
+const spec = ['about','guestbook','friends'].includes(section) ? await getEntry('spec', section) : null;
+const Content = spec ? (await render(spec)).Content : null;
+const key = section === 'tags' ? 'tag' : 'category';
+const feed = new URL('/rss.xml', site.url).href;
+---
+<Sky page={section} title={title} kicker={kicker}>
+  <main id="section" class:list={['section-page', section]} tabindex="-1">
+    {['archive','tags','categories'].includes(section) &&
+      <div class="browse">
+        <a href="/archive/" aria-current={section === 'archive' ? 'page' : undefined}>全部文章</a>
+        <a href="/categories/" aria-current={section === 'categories' ? 'page' : undefined}>分类</a>
+        <a href="/tags/" aria-current={section === 'tags' ? 'page' : undefined}>标签</a>
+        <small id="quantity">共 {posts.length} 篇文章</small>
+      </div>}
+    {section === 'archive' &&
+      <section id="archive">
+        <a id="clear-filter" hidden href="/archive/"></a>
+        {posts.map(post => <Entry post={post} />)}
+        <p id="no-results" hidden>该筛选条件下暂无文章。</p>
+      </section>}
+    {(section === 'tags' || section === 'categories') &&
+      <div class="directory">
+        {groupCounts(posts, key).map(([name, total]) =>
+          <a href={archiveUrl(key, name)}>
+            <span>{key === 'tag' && <i>#</i>}{name}</span>
+            <small>{total} 篇</small><svg><use href="#arrow"/></svg>
+          </a>)}
+      </div>}
+    {section === 'about' &&
+      <div class="author">
+        <img src={site.avatar} alt={site.author} width="84" height="84" />
+        <div><h2>{site.author}</h2>
+          <div class="contact">
+            <a href={site.github} target="_blank" rel="noopener">GitHub ↗</a>
+            <a href={site.qq} target="_blank" rel="noopener">QQ</a>
+            <EmailButton />
+            <a href={site.rss}>RSS</a>
+          </div>
+        </div>
+      </div>}
+    {Content && <article class="letter-copy"><Content /></article>}
+    {section === 'about' &&
+      <div class="signature">
+        <a href="/guestbook/">给我留言</a>
+        <a href="/friends/">友情链接</a>
+        <a href={site.previousTheme} target="_blank" rel="noopener">旧版主题 Firefly · GitHub ↗</a>
+      </div>}
+    {section === 'guestbook' &&
+      <div class="contact">
+        <EmailButton label="写一封邮件" />
+        <a href={site.github} target="_blank" rel="noopener">GitHub ↗</a>
+      </div>}
+    {section === 'rss' &&
+      <article class="letter-copy">
+        <h2>用 RSS 收到新文章</h2>
+        <p>将下面的地址添加到你的 RSS 阅读器中。</p>
+        <a href="/rss.xml">{feed}</a>
+      </article>}
+    {section === 'search' &&
+      <form id="search-page" action="/search/" role="search">
+        <input id="page-query" type="search" name="q" placeholder="搜索标题、标签或正文" aria-label="搜索文章" />
+        <div id="page-results" aria-live="polite"></div>
+      </form>}
+  </main>
+</Sky>

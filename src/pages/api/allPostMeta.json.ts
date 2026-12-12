@@ -1,4 +1,4 @@
-import { getSortedPosts } from "@/utils/content-utils";
+import { getSortedPosts } from "../../lib/posts";
 
 export async function GET() {
 	const posts = await getSortedPosts();

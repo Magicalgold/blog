@@ -37,3 +37,7 @@ Firefly-docs/
 cache/
 package/
 .obsidian/
+
+# Local previews, backups and dependency cache
+design-previews/
+.pnpm-store/

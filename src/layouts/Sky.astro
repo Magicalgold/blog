@@ -1,0 +1,175 @@
+---
+import { site } from '../config/site.mjs';
+import { films, cards } from '../config/gallery.mjs';
+
+const { page = 'home', title = '天空来信', description = site.description, kicker, date, minutes } = Astro.props;
+const home = page === 'home';
+const canonical = new URL(Astro.url.pathname, site.url);
+const fullTitle = title + ' · ' + site.author;
+const current = (name: string) => page === name ? 'page' : undefined;
+---
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#111831">
+  <title>{fullTitle}</title>
+  <meta name="description" content={description || site.description}>
+  <meta name="keywords" content={site.keywords.join(', ')}>
+  <meta property="og:title" content={fullTitle}>
+  <meta property="og:site_name" content={site.title}>
+  <meta property="og:type" content={date ? 'article' : 'website'}>
+  <meta property="og:url" content={canonical}>
+  <meta property="og:image" content={new URL(films[0].art, site.url)}>
+  <link rel="canonical" href={canonical}>
+  <link rel="alternate" type="application/rss+xml" title={site.title} href="/rss.xml">
+  <link rel="icon" href="/favicon/favicon.png">
+  <link rel="stylesheet" href="/sky/site.css">
+  <script is:inline defer src="/sky/site.js"></script>
+</head>
+<body data-scene="0" class:list={{ reading: !home }}>
+  <a class="skip" href={home ? '#journal' : date ? '#reading' : '#section'}>跳到正文</a>
+  <svg class="symbols" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+    <symbol id="plane" viewBox="0 0 46 40">
+      <path fill="currentColor" stroke="none" d="M1 14.8 44.4 1 14.7 20.4zM17.6 22.4 44.4 1 33 36.5z"/>
+      <path fill="currentColor" fill-opacity=".7" stroke="none" d="M15.7 22.5 16.7 33l6.1-5.5z"/>
+    </symbol>
+    <symbol id="star" viewBox="0 0 24 24"><path fill="currentColor" stroke="none" d="M12 0c1.3 9.9 2 10.7 12 12-10 1.3-10.7 2-12 12C10.7 14 10 13.3 0 12 10 10.7 10.7 10 12 0Z"/></symbol>
+    <symbol id="glass" viewBox="0 0 24 24"><circle cx="10" cy="10" r="7.3"/><path d="m15.5 15.5 6 6"/></symbol>
+    <symbol id="close" viewBox="0 0 24 24"><path d="m5 5 14 14M19 5 5 19"/></symbol>
+    <symbol id="menu" viewBox="0 0 24 24"><path d="M2 7h20M6 17h16"/></symbol>
+    <symbol id="up" viewBox="0 0 24 24"><path d="M12 22V2M5 9l7-7 7 7"/></symbol>
+    <symbol id="arrow" viewBox="0 0 24 24"><path d="M3 12h18m-7-7 7 7-7 7"/></symbol>
+    <symbol id="chevron" viewBox="0 0 24 24"><path d="m8 4 8 8-8 8"/></symbol>
+    <symbol id="expand" viewBox="0 0 24 24"><path d="M3 9V3h6M15 3h6v6M21 15v6h-6M9 21H3v-6"/></symbol>
+    <symbol id="film" viewBox="0 0 24 24">
+      <rect x="1.5" y="3.5" width="21" height="17" rx="1.6"/><path d="M6 4v16M18 4v16M2 9h4m-4 6h4m12-6h4m-4 6h4M6 12h12"/>
+    </symbol>
+    <symbol id="pen" viewBox="0 0 32 32">
+      <path d="M3 29C8 20 16 13 24 7M9 20C10 9 20 4 30 2c-1 5-3 10-7 13l-6 1 3 1c-4 3-7 4-11 3Z"/>
+    </symbol>
+    <symbol id="calendar" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M7 3v4M17 3v4M3 10h18"/></symbol>
+    <symbol id="clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 6v6l4 2"/></symbol>
+    <symbol id="lines" viewBox="0 0 24 24"><path d="M3 5h1m4 0h13M3 12h1m4 0h13M3 19h1m4 0h10"/></symbol>
+    <symbol id="brackets" viewBox="0 0 24 24"><path d="m7 7-5 5 5 5m10-10 5 5-5 5M14.5 4l-5 16"/></symbol>
+    <symbol id="copy" viewBox="0 0 24 24"><rect x="8" y="8" width="13" height="13" rx="2.6"/><path d="M15.5 5v-.5A1.5 1.5 0 0 0 14 3H5a2 2 0 0 0-2 2v9a1.5 1.5 0 0 0 1.5 1.5H5"/></symbol>
+    <symbol id="check" viewBox="0 0 24 24"><path d="m4 12 5 5L20 6" stroke-width="2.2"/></symbol>
+    <symbol id="wrap" viewBox="0 0 24 24"><path d="M3 5h17M3 11h14a4 4 0 0 1 0 8h-6m3-3-3 3 3 3M3 18h3"/></symbol>
+  </svg>
+  <div id="reading-progress" aria-hidden="true"></div>
+
+  <header id="home" class="hero" data-scene="0">
+    <div class="scenery" aria-hidden="true">
+      <img id="backdrop" src={films[0].art} alt="" fetchpriority="high">
+    </div>
+    <script define:vars={{films, cards}}>
+      // Apply the chosen cover before painting a new page.
+      let scene = 0;
+      try {
+        const saved = Number(sessionStorage.getItem('sky-cover'));
+        if (films[saved]) scene = saved;
+      } catch {}
+      window.sky = { films, cards, scene };
+      document.getElementById('backdrop').src = films[scene].art;
+      document.getElementById('home').dataset.scene = document.body.dataset.scene = scene;
+      document.body.classList.toggle('night', Boolean(films[scene].night));
+    </script>
+    <div class="weather" aria-hidden="true"></div>
+    <div class="topbar">
+      <a class="brand" href="/"><svg aria-hidden="true"><use href="#plane"/></svg>{site.author}</a>
+      <nav id="nav" aria-label="主导航">
+        <a href="/" aria-current={current('home')}>首页</a>
+        <a href="/#journal" aria-current={current('post')}>文章</a>
+        <a href="/archive/" aria-current={current('archive')}>归档</a>
+        <a href="/tags/" aria-current={current('tags')}>标签</a>
+        <a href="/friends/" aria-current={current('friends')}>友链</a>
+        <button data-panel="gallery">光影</button>
+        <a href="/about/" aria-current={current('about')}>关于</a>
+      </nav>
+      <div class="tools">
+        <button class="icon" id="expand-view" title="欣赏完整画面" aria-label="欣赏完整画面"><svg><use href="#expand"/></svg></button>
+        <button class="icon" data-panel="search" title="搜索文章 (Ctrl K)" aria-label="搜索文章"><svg><use href="#glass"/></svg></button>
+        <span class="divider"></span>
+        <button class="icon" id="sound" aria-pressed="false" aria-label="播放背景音乐" title="播放背景音乐">
+          <span class="wave" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span>
+        </button>
+        <button class="icon" id="nav-toggle" aria-controls="nav" aria-expanded="false" aria-label="展开导航"><svg><use href="#menu"/></svg></button>
+      </div>
+    </div>
+
+    <div class="masthead" hidden={!home}>
+      <h1 aria-label="天空来信"><span>天</span><span>空</span><span>来</span><span>信</span></h1>
+      <svg class="flourish" viewBox="0 0 460 116" aria-hidden="true">
+        <path d="M15 110Q124 96 247 99T434 85" stroke-width="1.4"/>
+        <path d="M43 110Q147 98 253 100T407 91" stroke-width=".7"/>
+        <use href="#star" x="427" y="75" width="17" height="17"/>
+        <use href="#star" x="444" y="65" width="7" height="7"/>
+      </svg>
+      <p lang="en">Letters from the sky</p>
+    </div>
+
+    <div class="letter-head" hidden={home}>
+      <div class="letter-kicker"><span></span><b>{kicker}</b><span></span></div>
+      <h1 tabindex="-1" id="letter-title">{home ? '' : title}</h1>
+      <div class="letter-meta" hidden={!date}>
+        <svg aria-hidden="true"><use href="#calendar"/></svg><time datetime={date}>{date?.replaceAll('-', ' . ')}</time><i></i>
+        <svg aria-hidden="true"><use href="#clock"/></svg><span>约 {minutes} 分钟阅读</span>
+      </div>
+    </div>
+    <div class="footbar" hidden={!home}>
+      <button class="credit" data-panel="gallery" title="打开光影集，选择封面">
+        <svg aria-hidden="true"><use href="#film"/></svg>
+        <span id="film-name" aria-live="polite">你的名字。</span><span class="dash"></span><span id="film-year">2016</span>
+      </button>
+      <a class="scroll" href="#journal" aria-label="向下阅读文章"><span>Scroll</span><svg aria-hidden="true"><use href="#chevron"/></svg></a>
+      <div class="pager" role="group" aria-label="切换封面">
+        <button class="counter" data-panel="gallery" aria-label="查看全部封面">
+          <span id="current">01</span><i></i><span id="total">08</span>
+        </button>
+        <button class="circle reverse" id="prev" aria-label="上一幅画面" title="上一幅 (←)"><svg><use href="#arrow"/></svg></button>
+        <button class="circle" id="next" aria-label="下一幅画面" title="下一幅 (→)"><svg><use href="#arrow"/></svg></button>
+      </div>
+    </div>
+  </header>
+
+  <div class="paper">
+  <div class="horizon" aria-hidden="true"></div>
+  <slot />
+  <footer>
+    <span>© {site.author}</span>
+    <div class="footer-links">
+      <a href={site.github} target="_blank" rel="noopener">GitHub ↗</a>
+      <a href={site.rss}>RSS</a>
+      <a href="/categories/">分类</a>
+      <a href="/guestbook/">留言板</a>
+      <button data-panel="gallery">光影与出处</button>
+    </div>
+    <a class="back" href="#home">回到天空<svg><use href="#up"/></svg></a>
+  </footer>
+  </div>
+
+  <dialog id="viewer" aria-label="欣赏完整画面">
+    <div class="projection"></div>
+    <button class="circle exit-view" aria-label="收起完整画面" title="收起 (Esc)" autofocus><svg><use href="#close"/></svg></button>
+    <button class="circle reverse" aria-label="上一幅画面"><svg><use href="#arrow"/></svg></button>
+    <button class="circle forward" aria-label="下一幅画面"><svg><use href="#arrow"/></svg></button>
+    <a id="source" target="_blank" rel="noopener" aria-live="polite"></a>
+  </dialog>
+
+  <dialog id="photo" aria-label="查看正文插图">
+    <img alt="">
+    <button class="circle" aria-label="关闭插图" autofocus><svg><use href="#close"/></svg></button>
+  </dialog>
+  <dialog id="panel" aria-labelledby="panel-title">
+    <div class="inside">
+      <div class="dialog-head">
+        <h2 id="panel-title"></h2>
+        <button class="icon" id="dismiss" aria-label="关闭"><svg><use href="#close"/></svg></button>
+      </div>
+      <div id="panel-body"></div>
+    </div>
+  </dialog>
+  <div id="message" role="status"></div>
+</body>
+</html>

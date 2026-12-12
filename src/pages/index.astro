@@ -1,0 +1,58 @@
+---
+import Sky from '../layouts/Sky.astro';
+import Entry from '../components/Entry.astro';
+import EmailButton from '../components/EmailButton.astro';
+import { site } from '../config/site.mjs';
+import { cards } from '../config/gallery.mjs';
+import { getSortedPosts, groupCounts, archiveUrl } from '../lib/posts';
+const posts = await getSortedPosts();
+const categories = groupCounts(posts, 'category');
+const tags = groupCounts(posts, 'tag');
+---
+<Sky>
+  <main id="journal" tabindex="-1">
+    <section aria-labelledby="heading">
+      <div class="section-head">
+        <h2 id="heading"><svg aria-hidden="true"><use href="#pen"/></svg>最新文章</h2>
+        <div id="filters" role="group" aria-label="筛选分类">
+          <button aria-pressed="true" data-filter="">全部</button>
+          {categories.map(([name]) => <button aria-pressed="false" data-filter={name}>{name}</button>)}
+        </div>
+      </div>
+      <div id="entries" aria-live="polite">{posts.map(post => <Entry post={post} />)}</div>
+      <div class="more"><a class="link" href="/archive/">查看归档<svg><use href="#arrow"/></svg></a><small id="quantity">共 {posts.length} 篇文章</small></div>
+      <div class="tag-index">
+        <a class="link" href="/tags/">全部标签<svg><use href="#arrow"/></svg></a>
+        {tags.map(([name]) => <a href={archiveUrl('tag', name)}># {name}</a>)}
+      </div>
+    </section>
+    <aside aria-label="作者与明信片">
+      <button id="postcard" aria-label="换一张风景明信片" title="换一张明信片">
+        <img src={cards[0][0]} alt={cards[0][1]}>
+        <svg class="postmark" viewBox="0 0 144 100" aria-hidden="true">
+          <defs><path id="round" d="M66 49a31 31 0 1 1 62 0a31 31 0 1 1-62 0"/></defs>
+          <g transform="rotate(16 97 49)">
+            <circle cx="97" cy="49" r="42"/><circle cx="97" cy="49" r="39.5" stroke-width=".6"/><circle cx="97" cy="49" r="26"/>
+            <text><textPath href="#round" textLength="192">MAGICAL GOLD · SKY MAIL · </textPath></text>
+            <use href="#plane" x="80" y="36" width="31" height="29" transform="rotate(-23 97 49)"/>
+          </g>
+          <path d="M4 53q12-8 25 0t25 0t17-2m-67 9q12-8 25 0t25 0t17-2M4 67q12-8 25 0t25 0t17-2"/>
+        </svg>
+      </button>
+      <div class="bio">
+        <h2>{site.author}</h2>
+        <p>{site.bio}</p>
+        <div class="bio-links">
+          <a class="link" href="/about/">关于我<svg><use href="#arrow"/></svg></a>
+          <a href={site.github} target="_blank" rel="noopener">GitHub ↗</a>
+          <EmailButton />
+          <a href={site.rss}>RSS</a>
+        </div>
+      </div>
+      <svg class="airmail" viewBox="0 0 510 175" aria-hidden="true">
+        <path d="M510 12C391 42 335 164 245 140C159 117 201 45 242 74C285 106 181 173 69 76"/>
+        <use href="#plane" x="4" y="22" width="62" height="55" transform="rotate(-90 35 50)"/>
+      </svg>
+    </aside>
+  </main>
+</Sky>

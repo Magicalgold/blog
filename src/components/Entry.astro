@@ -1,0 +1,20 @@
+---
+import { dateOf, categoryOf, postUrl, type Post } from '../lib/posts';
+interface Props { post: Post }
+const { post } = Astro.props;
+const date = dateOf(post);
+const category = categoryOf(post);
+const labels = [...new Set([category, ...post.data.tags])];
+---
+<article class="entry" data-category={category} data-tags={JSON.stringify(post.data.tags)}>
+  <a href={postUrl(post)}>
+    <time datetime={date}>{date.slice(5).replace('-', '.')}<small>{date.slice(0,4)}</small></time>
+    <span>
+      <strong>{post.data.title}</strong>
+      <span class="meta">
+        {labels.map((label, i) => <Fragment>{i > 0 && <i></i>}{label}</Fragment>)}
+      </span>
+    </span>
+    <svg aria-hidden="true"><use href="#arrow"/></svg>
+  </a>
+</article>

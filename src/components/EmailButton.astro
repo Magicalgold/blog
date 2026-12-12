@@ -1,0 +1,19 @@
+---
+import { site } from '../config/site.mjs';
+
+const { label = '邮箱', subject, body } = Astro.props;
+const query = subject ? '?subject=' + encodeURIComponent(subject) + '&body=' + encodeURIComponent(body || '') : '';
+const addresses = [
+  { name: 'QQ 邮箱', href: site.email },
+  { name: 'Gmail', href: site.gmail },
+];
+---
+<button type="button" class="email-button" data-panel="email" aria-haspopup="dialog" aria-controls="panel">{label}</button>
+<template id="email-options">
+  {addresses.map(({ name, href }) => (
+    <a class="email-address" href={href + query}>
+      <small>{name}</small>
+      <span>{href.replace(/^mailto:/, '')}</span>
+    </a>
+  ))}
+</template>
