@@ -276,7 +276,7 @@ dialog[data-panel=gallery]{width:min(94vw,1140px)}
   .credit{font-size:14px;gap:7px}
   .hero[data-scene="5"] .dash,.hero[data-scene="5"] #film-year{display:none}
   main{display:block}
-  aside{margin:54px auto 0;max-width:460px}
+  .journal-side{margin:54px auto 0;max-width:460px}
   .bio{padding:14px}
   .gallery{grid-template-columns:repeat(2,minmax(0,1fr));gap:18px}
 }
@@ -330,13 +330,17 @@ dialog[data-panel=gallery]{width:min(94vw,1140px)}
   .section-head h2 svg,.credit svg,.back svg{display:none}
   footer{gap:10px}
 }
-.airmail{display:none;position:absolute;pointer-events:none;top:110%;width:160%;left:-10%;height:auto;color:var(--blue);opacity:.52}
+.airmail{
+  width:min(160%,calc(110% + (100vw - var(--page)) / 2 - 12px));
+  height:auto;margin:35px 0 0 -10%;transform:translateX(-8px) rotate(1.8deg);
+  pointer-events:none;color:var(--blue);opacity:.52;
+}
 .airmail path{stroke-dasharray:5 7;stroke-width:1.1}
-@media(min-width:821px){
-  main:has(.entry:nth-child(4)) .airmail{display:block}
+@media(max-width:820px){
+  .airmail{width:min(100%,300px);margin:22px auto 0;transform:none}
 }
 @media(prefers-reduced-motion:no-preference){
-  aside:hover .airmail path{animation:post-route 1.5s linear infinite}
+  aside:hover + .airmail path{animation:post-route 1.5s linear infinite}
 }
 @keyframes post-route{to{stroke-dashoffset:-36}}
 
@@ -651,7 +655,6 @@ body.night .scenery{mask-image:linear-gradient(#000 76%,#000e 82%,#0008 90%,#000
 body.night .paper .horizon{opacity:.68}
 body.night.reading .paper::before{mask-image:linear-gradient(#000,transparent)}
 body.night.reading .paper .horizon{opacity:.38}
-.airmail{width:min(160%,calc(110% + (100vw - var(--page)) / 2 - 12px))}
 
 #journal{padding-top:clamp(66px,5vw,96px)}
 body:is([data-scene="1"],[data-scene="4"],[data-scene="6"]) #journal{--muted:#33445c;--blue:#163a65}
@@ -707,9 +710,13 @@ body.reading:not(.night) .horizon{opacity:.09}
 .footer-links{gap:10px clamp(12px,2vw,30px)}
 footer{flex-wrap:wrap;font-family:var(--sans)}
 .bio-links{gap:10px 15px;color:var(--muted);font-size:13px}
-.tag-index{margin-top:55px;border-top:1px solid var(--rule);padding:25px 0;color:var(--muted);font-size:14px}
-.tag-index .link{font-size:14px;color:var(--blue)}
-.tag-index svg{width:17px}
+.tag-index{margin-top:36px;padding:0 6px;column-gap:24px;color:var(--muted);font-size:14px;line-height:1.8}
+.tag-index .link{flex-basis:100%;margin-bottom:4px;gap:10px;letter-spacing:.04em;font-size:16px;color:var(--blue)}
+.tag-index .link::after{content:"";flex:1;height:1px;margin-left:7px;background:var(--rule)}
+.tag-index a:not(.link){min-width:48px;max-width:100%;overflow-wrap:anywhere;letter-spacing:.025em}
+@media(max-width:820px){
+  .tag-index{margin-top:12px;gap:8px 18px}
+}
 .section-page{display:block;width:min(var(--page),850px);min-height:44svh;overflow-wrap:anywhere}
 .section-page.archive,.section-page.tags,.section-page.categories{width:min(var(--page),970px)}
 .browse{border-bottom:1px solid var(--rule);color:var(--muted);font-size:16px;gap:14px 30px}
@@ -761,6 +768,4 @@ body:not(:has(#reading)) #reading-progress{display:none}
   .signature{gap:9px 17px}
   .signature a:last-child{margin-left:0}
   .browse{gap:10px 18px;font-size:14px}
-  .tag-index{margin-top:36px;gap:8px 15px}
-  .tag-index .link{width:100%}
 }
